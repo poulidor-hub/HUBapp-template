@@ -24,12 +24,16 @@ from idempotency import IdempotencyMiddleware
 
 @pytest.fixture
 def counter_app():
-    """App de test : compteur de créations + middleware sous test."""
+    """App de test : compteur de créations + middleware sous test.
+    L'endpoint attend un tick pour forcer l'entrelacement des requêtes
+    concurrentes (comme un vrai point de terminaison qui touche la DB)."""
+    import asyncio
     app = FastAPI()
     state = {"creations": 0}
 
     @app.post("/api/admin/backup")
     async def create_backup():
+        await asyncio.sleep(0)
         state["creations"] += 1
         return {"backup_id": f"remote-{state['creations']}"}
 
@@ -76,6 +80,23 @@ async def test_request_without_key_is_passthrough(client, counter_app):
     r2 = await client.post("/api/admin/backup")
     assert state["creations"] == 2, "sans clé, comportement inchangé (créations distinctes)"
     assert r1.json() != r2.json()
+
+
+@pytest.mark.asyncio
+async def test_concurrent_same_key_creates_once(client, counter_app):
+    """Trois POST concurrents avec la même clé : une seule création, la même
+    réponse pour tous (revue du 12/12, mineur n°7)."""
+    import asyncio
+    _, state = counter_app
+    headers = {"Idempotency-Key": "backup-conc"}
+
+    results = await asyncio.gather(*[
+        client.post("/api/admin/backup", headers=headers) for _ in range(3)
+    ])
+
+    assert state["creations"] == 1, "les requêtes concurrentes de même clé ne doivent créer qu'une fois"
+    bodies = {r.json()["backup_id"] for r in results}
+    assert bodies == {"remote-1"}, "toutes les réponses concurrentes doivent être identiques"
 
 
 def test_template_app_wires_the_middleware():
