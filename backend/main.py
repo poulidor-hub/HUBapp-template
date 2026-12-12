@@ -20,9 +20,14 @@ import logging
 
 from hub_socle import create_app
 
+from idempotency import IdempotencyMiddleware
+
 logger = logging.getLogger(__name__)
 
-app = create_app()
+# Les créations de backup sont rejouées par la file du Hub avec une clé
+# d'idempotence (audit 12/12/2026, p.10) : une même clé produit la même
+# réponse, jamais une seconde archive.
+app = create_app(middlewares_extra=[(IdempotencyMiddleware, {})])
 
 
 if __name__ == "__main__":
