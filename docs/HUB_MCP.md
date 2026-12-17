@@ -1,6 +1,6 @@
 # Catalogue des outils MCP du Hub (copie embarquée : 63 outils)
 
-> Source de vérité : dépôt `hub-mcp` (plugin `hub.ts` / `hub_mcp/tools.py`). Ce document est un miroir de référence pour navigation rapide ; en cas de doute, la liste réelle est celle exposée par le serveur MCP actif. La copie `hub_mcp/` d'une app est un artefact de sync (`make sync-hub-tooling`) — toute modification des outils va dans le dépôt `hub-mcp`, pas dans la copie de l'app.
+> Source de vérité : dépôt `hub-mcp` (plugin `hub.ts` / `hub_mcp/tools.py`). Ce document est un miroir de référence pour navigation rapide ; en cas de doute, la liste réelle est celle exposée par le serveur MCP actif. Le serveur est consommé comme **paquet** (`HUB_MCP_VERSION` dans `.env`) : `mcp-hub.sh` l'installe dans le venv partagé du parc depuis les releases publiques — plus aucune copie `hub_mcp/` dans le dépôt, toute modification des outils va dans le dépôt `hub-mcp`.
 
 Le serveur MCP `hub` embarqué avec ce template expose **63 outils** (`hub_*`) pour piloter et observer le Hub depuis l'agent opencode. Déclaré dans `opencode.json`, il délègue 100% des appels à un client Hub via `call_hub_endpoint(path, method, json)`. Chaque outil mappe vers un endpoint Hub réel — pas besoin de construire des `curl` ou `fetch` manuels.
 
@@ -152,4 +152,4 @@ Agent → hub_backup_stats                   # Taille, âge ? (standalone)
 Agent → hub_backup_trigger app_slug=mon-app # Déclencher un backup (standalone)
 ```
 
-> ℹ️ Copie vendue avec le template (63 outils). Le serveur [`hub-mcp`](https://github.com/POULIDOR-Audit-Developpement/hub-mcp) v0.16.x expose **66 outils** — pensez à resynchroniser la copie embarquée (`make sync-hub-tooling`) pour bénéficier du catalogue complet.
+> ℹ️ Consommé comme **paquet** (66 outils depuis hub-mcp 0.17.x). La version installée est épinglée par `HUB_MCP_VERSION` (`.env`, défaut `0.17.0`) — pour bénéficier du catalogue complet, monter la variable puis `bash mcp-hub.sh` (réinstall idempotente depuis le cache/release) ; vérification : `make hub-mcp-check`.

@@ -48,9 +48,9 @@ Le catalogue exhaustif (outils par domaine, signatures, badges 🔓/🔒 de perm
 | Réf | Chemin |
 |-----|--------|
 | Catalogue des outils | [docs/HUB_MCP.md](../../../docs/HUB_MCP.md) |
-| Serveur MCP (source canonique) | `hub-mcp/hub_mcp/tools.py` (dépôt dédié, ~65 outils) |
-| Sync vers une app | `make sync-hub-tooling` (re-genère la copie `hub_mcp/` de l'app) |
-| Client standalone (admin) | `hub-mcp/hub_mcp/standalone_client.py` (mode `HUB_ADMIN_*`) |
+| Serveur MCP (source canonique) | dépôt `hub-mcp` (`hub_mcp/tools.py`, ~66 outils) — consommé comme **paquet** |
+| Installation / version | `mcp-hub.sh` + `HUB_MCP_VERSION` (`.env`, défaut 0.17.0) ; venv partagé `~/.local/share/poulidor/hub-mcp/venv` ; vérif : `make hub-mcp-check` |
+| Client standalone (admin) | installé dans le venv : `~/.local/share/poulidor/hub-mcp/venv/bin/python -m hub_mcp.standalone_client` (mode `HUB_ADMIN_*`) |
 | Plugin sécurité | `.opencode/plugins/hub.ts` (rétrogradation des ops destructrices) |
 | hub_client (mode app) | `backend/hub_client.py` (utilisé par le MCP dans une app) |
 | Déclaration MCP | `opencode.json` (entrée du serveur `hub`) |

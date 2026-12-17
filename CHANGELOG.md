@@ -1,3 +1,38 @@
+## [2.43.0] - 18 décembre 2026
+
+### 🔒 hub-mcp consommé comme paquet (chantier C3) — fin des copies
+
+**Breaking (outillage dev)** : le serveur MCP `hub` n'est plus vendu en copie
+(`hub_mcp/` supprimée : modules re-stampés MIT, conftest, pytest.ini, tests)
+mais installé comme **paquet** `hub-mcp` depuis les releases **publiques**
+`poulidor-hub/hub-mcp` — copies MIT supprimées, paquet AGPL-3.0-or-later
+(conformité par disponibilité du code source).
+
+- **`mcp-hub.sh` v2** (nouveau, exécutable ; entrée `mcp.hub` de
+  `opencode.json` → `["bash", "mcp-hub.sh"]`, `enabled: false` inchangé) :
+  version épinglée `HUB_MCP_VERSION` (env > `.env` > défaut `0.17.0`),
+  venv **partagé du parc** `~/.local/share/poulidor/hub-mcp/venv`, cache
+  `~/.cache/poulidor/hub-mcp/` — `pip download "hub-mcp==<ver>" -d cache`
+  PUIS `pip install --no-index --find-links` : offline après UN download ;
+  mismatch → réinstall idempotente (jamais de venv dupliqué) ; ensurepip
+  absent → erreur explicite + hint `apt install python3-venv`, exit 1
+  (miroir hubctl) ; `.secrets` sourcé comme en v1 (aucun secret dans le
+  venv, le cache ni les sorties) ; l'import `hub_mcp` résout DANS le venv,
+  insensible au cwd (le mode app `backend.hub_client` reste résolu depuis
+  la racine de l'app).
+- **Makefile** : cibles `sync-hub-tooling` / `sync-hub-tooling-check`
+  supprimées, remplacées par **`make hub-mcp-check`** (exit 0 si version
+  installée dans le venv == version épinglée — parité CI avec l'ancien
+  check).
+- **`.env.example`** : nouvelle section MCP Hub + `HUB_MCP_VERSION=0.17.0`.
+- **Tests** : `tests/test_mcp_hub_wrapper.sh` — harnais bash factuel
+  (`HUB_MCP_TEST_MODE=1` : les commandes sont printées au lieu d'être
+  exécutées) couvrant version-alignée → zéro download, mismatch → download
+  + install offline, ensurepip absent, secrets absents des sorties, import
+  hors cwd, `--check`, garde anti-injection de `HUB_MCP_VERSION`.
+- **Docs** : `docs/HUB_MCP.md` (consommation paquet), README (table des
+  cibles), skill `hub-mcp-usage` (références paquet/venv).
+
 ## [2.42.1] - 17 décembre 2026
 
 ### 📝 Docs TTL access token 15 min (chantier tokens courts)
