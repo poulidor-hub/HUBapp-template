@@ -22,6 +22,20 @@
   0 skipped, parité source) ; miroir plugin vérifié sans faux positif
   (`hub_raw_callsomething`, `hub_atelier_close_alls`, `hub_atelier_list` ne
   matchent pas).
+
+### ⚡ Idempotence des créations de backup (chantier SAVE)
+
+- Nouveau middleware ASGI `backend/idempotency.py`, branché sur `create_app`
+  (`middlewares_extra`) : le Hub rejouant les créations échouées encodées dans
+  sa file avec l'en-tête `Idempotency-Key` (`backup-<id>` ; audit du
+  12/12/2026, p.10), la réponse 2xx d'origine est mémorisée par
+  (chemin, clé) puis rejouée telle quelle — une même clé produit la même
+  réponse/archive, jamais une seconde création. Requêtes sans clé
+  (applications tierces, clients historiques) : transparentes.
+- Requêtes concurrentes de même clé sérialisées par un verrou dédié (une
+  seule exécution côté serveur ; revue du 12/12, mineur n°7) ; store borné
+  (évincement FIFO au-delà du plafond). Tests dédiés :
+  `backend/tests/test_idempotency_middleware.py`.
 ---
 ## [2.41.0] - 3 décembre 2026
 
