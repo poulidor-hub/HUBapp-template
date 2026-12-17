@@ -1,6 +1,6 @@
 # HUBapp-template
 
-![version](https://img.shields.io/badge/version-2.41.0-blue)
+![version](https://img.shields.io/badge/version-2.42.0-blue)
 
 Template d'application avec authentification Hub pour le développement rapide d'applications connectées.
 
