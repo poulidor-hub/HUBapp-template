@@ -1,3 +1,12 @@
+## [Unreleased]
+
+### ⚡ Outillage Hub : sync hub-mcp 0.17.0 (profils durcis) + re-stamp MIT de la copie
+- **hub_mcp resynchronisé sur hub-mcp 0.17.0** : profils MCP durcis everyday/support/full (comptes exacts **21/46/66** — 3 outils désormais full-only : `hub_raw_call`, `hub_backup_restore`, `hub_atelier_close_all`), marquage `X-Hub-Via: hub-mcp` des appels standalone (traçabilité `origin` dans l'audit du Hub). Nouveaux tests dans la copie : `test_profiles.py`, `test_standalone_via.py` — `python3 -m pytest hub_mcp/tests` : **63 passed, 0 skipped** (parité source).
+- **Re-stamp MIT automatique** : `make sync-hub-tooling` re-applique l'en-tête SPDX MIT + copyright POULIDOR sur `hub_mcp/*.py` après copie (`hub_mcp/tests/` conserve l'en-tête AGPL du source) ; miroir du conftest racine du dépôt source en `hub_mcp/conftest.py` (fake `backend.hub_client`, requis par les tests de la copie) et `hub_mcp/pytest.ini` (`asyncio_mode=auto`, scoped `hub_mcp/`).
+- **Check tolérant aux en-têtes** : `sync-hub-tooling-check` ignore les différences de lignes SPDX (copie MIT vs source AGPL) et reste strict sur tout diff de code ; infra de test (`conftest.py`, `pytest.ini`) exclue de la comparaison. L'auto-copie du plugin est ignorée quand la source de vérité est ce dépôt même (la cible `sync-hub-tooling` crashait en self-copy depuis le template).
+- **Plugin hub.ts** : `hub_atelier_close_all` et `hub_raw_call` ajoutés au tableau `DESTRUCTIVE` (allow → ask, miroir méta `ac942da`) — vérifié node : `hub_raw_callsomething`, `hub_atelier_close_alls`, `hub_atelier_list` ne matchent pas.
+- **Note juridique (double-licence)** : les copies `hub_mcp/*.py` du template sont sous licence **MIT** (© POULIDOR Audit & Développement) ; le projet source `hub-mcp` reste **AGPL-3.0-or-later**. La double-licence (MIT pour les copies du parc, AGPL pour la source canonique) est détenue par le parc POULIDOR.
+
 ## [2.41.0] - 3 décembre 2026
 
 ### ⚡ Création d'app en une commande : mode auto = application métier, écran blanc du mode clean corrigé, DS vendored intègre
