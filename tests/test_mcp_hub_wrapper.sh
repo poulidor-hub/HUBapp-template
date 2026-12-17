@@ -59,14 +59,14 @@ VENV_PY="$HOME/.local/share/poulidor/hub-mcp/venv/bin/python"
 CACHE_DIR="$HOME/.cache/poulidor/hub-mcp"
 
 echo "— Cas 1 : version installée == épinglée → démarre direct, ZÉRO download —"
-run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 -- --help
+run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 HUB_MCP_VERSION=0.17.0 -- --help
 assert_rc "exit 0" 0 "$RC"
 assert_contains "exec depuis le python du VENV" "$OUT" "TEST-MODE-EXEC: $VENV_PY -m hub_mcp.server --help"
 assert_not_contains "aucune commande pip download" "$OUT" "pip download"
 assert_not_contains "aucune commande pip install" "$OUT" "pip install"
 
 echo "— Cas 2 : mismatch → pip download PUIS pip install --no-index, puis démarre —"
-run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 -- --help
+run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 HUB_MCP_VERSION=0.17.0 -- --help
 assert_rc "exit 0" 0 "$RC"
 assert_contains "wheel épinglé téléchargé depuis la release GitHub publique" "$OUT" "github.com/poulidor-hub/hub-mcp/releases/download/v0.17.0/hub_mcp-0.17.0-py3-none-any.whl"
 assert_contains "download épinglé hub-mcp==0.17.0" "$OUT" "pip download hub-mcp==0.17.0"
@@ -94,7 +94,7 @@ assert_not_contains "aucun démarrage" "$OUT" "TEST-MODE-EXEC"
 echo "— Cas 4 : aucun secret dans la sortie (tous les cas) —"
 ValeurFictive='S3cr3t-D0ummy-4271'
 run_wrapper \
-    HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 \
+    HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 HUB_MCP_VERSION=0.17.0 \
     HUB_ADMIN_PASSWORD="$ValeurFictive" HUB_ADMIN_USERNAME="admin-factice" \
     HUB_BASE_URL="https://hub.example/$ValeurFictive" -- --help
 assert_not_contains "secret absent (cas mismatch)" "$OUT$ERR" "$ValeurFictive"
@@ -107,7 +107,7 @@ assert_not_contains "secret absent (cas ensurepip absent)" "$OUT$ERR" "$ValeurFi
 echo "— Cas 5 : import hors cwd — le module résout DANS le venv, jamais en local —"
 mkdir -p /tmp/opencode/hub-mcp-wrapper-cwd
 OUT=$(cd /tmp/opencode/hub-mcp-wrapper-cwd \
-    && HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 \
+    && HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 HUB_MCP_VERSION=0.17.0 \
     bash "$ABS_WRAPPER" --help 2>"$ERRTMP")
 RC=$?
 ERR=$(cat "$ERRTMP")
@@ -116,10 +116,10 @@ assert_contains "python résolu dans le venv partagé" "$OUT" "TEST-MODE-EXEC: $
 assert_not_contains "aucun chemin relatif hub_mcp local" "$OUT" "./hub_mcp"
 
 echo "— Cas 6 : --check — parité CI (exit 0 si installé == épinglée) —"
-run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 -- --check
+run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.17.0 HUB_MCP_VERSION=0.17.0 -- --check
 assert_rc "--check verte (versions égales)" 0 "$RC"
 assert_contains "--check affiche la version" "$OUT" "0.17.0"
-run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 -- --check
+run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=0.16.0 HUB_MCP_VERSION=0.17.0 -- --check
 assert_rc "--check rouge (mismatch)" 1 "$RC"
 run_wrapper HUB_MCP_TEST_MODE=1 HUB_MCP_TEST_INSTALLED_VERSION=none -- --check
 assert_rc "--check rouge (venv absent)" 1 "$RC"
