@@ -1,3 +1,23 @@
+## [2.42.0] - 17 décembre 2026
+
+### 🔒 Sync hub-mcp 0.17.0 + durcissement tooling
+
+- `hub_mcp/` resynchronisé depuis **hub-mcp 0.17.0** : 3 profils (everyday=21,
+  support=46, full=66) ; `hub_raw_call`, `hub_backup_restore` et
+  `hub_atelier_close_all` deviennent **full-only** (breaking pour le profil
+  support — bascule : `--profile full` / `HUB_MCP_PROFILE=full`) ; marqueur
+  `X-Hub-Via: hub-mcp` émis en mode app et standalone.
+- Plugin `.opencode/plugins/hub.ts` (template) : `hub_atelier_close_all` et
+  `hub_raw_call` rétrogradés en « ask » (miroir du méta-repo).
+- `make sync-hub-tooling` : re-stamp MIT des copies `hub_mcp/*.py` (les tests
+  conservent l'AGPL du source), no-op propre pour le plugin embarqué,
+  `hub_mcp/conftest.py` + `pytest.ini` (tests de la copie autonomes).
+- `make sync-hub-tooling-check` : tolérant aux lignes d'en-têtes de licence
+  (SPDX + copyright POULIDOR), strict sur tout diff de code.
+- Note juridique : copies `hub_mcp/*.py` sous **MIT** © POULIDOR ; source
+  hub-mcp **AGPL-3.0-or-later** ; double-licence détenue par le parc POULIDOR.
+
+---
 ## [Unreleased]
 
 ### ⚡ Outillage Hub : sync hub-mcp 0.17.0 (profils durcis) + re-stamp MIT de la copie
