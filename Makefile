@@ -310,8 +310,13 @@ sync-hub-tooling: ## Resynchroniser hub_mcp (depuis $(HUB_MCP_SRC)) + plugin ope
 # conftest racine du dépôt source hub-mcp — fake backend.hub_client — et de
 # son [tool.pytest.ini_options] asyncio_mode=auto). Hors paquet source,
 # exclus du diff ci-dessous.
+# Lignes d'en-tête tolérées (les deux -I) : SPDX (copie MIT vs source AGPL)
+# ET copyright POULIDOR — le re-stamp (re)pose la mention quand le source ne
+# la porte pas ; sans cette tolérance, le check resterait rouge en permanence
+# sur un tel fichier (le sync étant idempotent, il ne le réparerait jamais).
+# Tout autre diff de code reste strictement bloquant.
 sync-hub-tooling-check: ## Vérifier que la copie hub_mcp + plugin est synchro avec les sources (hors en-têtes de licence et infra de test, CI)
-	@diff -r -I 'SPDX-License-Identifier' -x __pycache__ -x .pytest_cache -x conftest.py -x pytest.ini "$(HUB_MCP_SRC)" hub_mcp >/dev/null 2>&1 \
+	@diff -r -I 'SPDX-License-Identifier' -I 'Copyright (C) 2026 POULIDOR' -x __pycache__ -x .pytest_cache -x conftest.py -x pytest.ini "$(HUB_MCP_SRC)" hub_mcp >/dev/null 2>&1 \
 		&& diff "$(HUB_STACK_DIR)/.opencode/plugins/hub.ts" .opencode/plugins/hub.ts >/dev/null 2>&1 \
 		&& echo "✅ Outillage Hub synchronisé" \
 		|| { echo "❌ Dérive détectée — lancez 'make sync-hub-tooling'"; exit 1; }
