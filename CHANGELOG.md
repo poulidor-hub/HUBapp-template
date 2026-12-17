@@ -1,3 +1,16 @@
+## [2.42.1] - 17 décembre 2026
+
+### 📝 Docs TTL access token 15 min (chantier tokens courts)
+
+- Copies canoniques de documentation alignées sur le nouveau TTL parc du JWT
+  access token : **15 minutes** (`ACCESS_TOKEN_EXPIRE_MINUTES=15`, auparavant
+  480/8 h).
+- `.opencode/skills/hub-notifications/SKILL.md` : « JWT 8 heures » → « JWT 15
+  minutes » ; règle de refresh proactive inchangée — rafraîchir le token
+  **2 minutes avant expiration** pour ne jamais perdre la connexion SSE.
+- Les copies de ces docs embarquées dans les ~20 apps hériteront à leur vague
+  `migrate-app-template` (hors périmètre ici).
+
 ## [2.42.0] - 17 décembre 2026
 
 ### 🔒 Sync hub-mcp 0.17.0 + durcissement tooling
