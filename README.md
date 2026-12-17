@@ -206,7 +206,7 @@ Référence rapide (détail : `make help`) :
 | `make version`, `make bump-patch/minor/major` | Version (cf. 🏷️ Gestion des versions) |
 | `make sync-env`, `make sync-hub-host` | Sync ports/.env · redécouverte `HUB_HOST` |
 | `make pull` | Mise à jour git sûre (stash auto → `--ff-only` → stash pop) — manuel, ne build pas |
-| `make sync-hub-tooling`, `sync-hub-tooling-check` | Sync serveur MCP (`hub-mcp/`) + vérif diff |
+| `make hub-mcp-check` | Vérifie que le paquet `hub-mcp` installé (venv partagé) == `HUB_MCP_VERSION` épinglée (`.env`) |
 | `make ssl` | Certificats HTTPS locaux |
 | `make db-shell` | psql dans le conteneur DB |
 | `make verify-ui`, `make lint-classes` | Contrôles UI / classes HUBCSS |
