@@ -14,12 +14,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from hub_mcp.tools import register_all_tools
+from hub_mcp.tools import register_all_tools, resolve_profile
 
 
 def main():
+    try:
+        profile = resolve_profile()
+    except ValueError as e:
+        print(f"ERREUR: {e}", file=sys.stderr)
+        sys.exit(2)
     server = Server("hub-tools")
-    register_all_tools(server)
+    register_all_tools(server, profile=profile)
 
     async def run():
         async with stdio_server() as (read, write):
