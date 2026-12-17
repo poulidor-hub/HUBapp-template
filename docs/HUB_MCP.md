@@ -1,8 +1,8 @@
-# Catalogue des outils MCP du Hub (copie embarquée : 63 outils)
+# Catalogue des outils MCP du Hub (paquet hub-mcp 0.17.x : 66 outils)
 
 > Source de vérité : dépôt `hub-mcp` (plugin `hub.ts` / `hub_mcp/tools.py`). Ce document est un miroir de référence pour navigation rapide ; en cas de doute, la liste réelle est celle exposée par le serveur MCP actif. Le serveur est consommé comme **paquet** (`HUB_MCP_VERSION` dans `.env`) : `mcp-hub.sh` l'installe dans le venv partagé du parc depuis les releases publiques — plus aucune copie `hub_mcp/` dans le dépôt, toute modification des outils va dans le dépôt `hub-mcp`.
 
-Le serveur MCP `hub` embarqué avec ce template expose **63 outils** (`hub_*`) pour piloter et observer le Hub depuis l'agent opencode. Déclaré dans `opencode.json`, il délègue 100% des appels à un client Hub via `call_hub_endpoint(path, method, json)`. Chaque outil mappe vers un endpoint Hub réel — pas besoin de construire des `curl` ou `fetch` manuels.
+Le serveur MCP `hub` (paquet `hub-mcp` **0.17.x**, installé dans le venv partagé du parc via `mcp-hub.sh` — plus aucune copie embarquée) expose **66 outils** (`hub_*`) pour piloter et observer le Hub depuis l'agent opencode. Déclaré dans `opencode.json`, il délègue 100% des appels à un client Hub via `call_hub_endpoint(path, method, json)`. Chaque outil mappe vers un endpoint Hub réel — pas besoin de construire des `curl` ou `fetch` manuels.
 
 > Légende : 🔓 = public/SA-accessible en mode app · 🔒 = réservé aux utilisateurs (403 en mode app → mode standalone requis). ⚠️ = opération destructive (rétrogradée en `ask` par le plugin de sécurité, voir le skill `hub-mcp-usage`).
 

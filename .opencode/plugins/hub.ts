@@ -3,10 +3,15 @@
 
 /**
  * Plugin Hub - outillage opencode pour le Hub et les apps generees depuis
- * HUBapp_TEMPLATE_base. Accompagne le MCP `hub` (hub_mcp/server.py).
+ * HUBapp_TEMPLATE_base. Accompagne le MCP `hub` (paquet hub-mcp, demarre par
+ * mcp-hub.sh — le serveur vit dans le venv partage du parc
+ * ~/.local/share/poulidor/hub-mcp/venv, plus aucune copie hub_mcp/ dans le
+ * depot ; version epinglee : HUB_MCP_VERSION du .env).
  *
  * Source de verite : POULIDOR/.opencode/plugins/hub.ts
- * Copie template synchronisee via `make sync-hub-tooling` (verif : `make sync-hub-tooling-check`).
+ * Copie template vendue avec le depot — plus de cible de re-sync depuis la
+ * 2.43.0 (le hub.ts du template est la reference : la copie du meta-repo ne
+ * doit JAMAIS l'ecraser).
  *
  * API plugins OpenCode V2 : le PluginSupervisor exige un export par defaut
  * `{ id, setup }` (l'ancien format V1 - fonction exportee + hook string

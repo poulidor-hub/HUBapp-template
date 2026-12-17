@@ -28,7 +28,7 @@
 #
 # Sous-commande --check : exit 0 si la version installée (pip show dans le
 # venv) == épinglée, sinon exit 1 avec message — parité CI avec l'ancien
-# sync-hub-tooling-check (cible Makefile : make hub-mcp-check).
+# check de copie (cible Makefile : make hub-mcp-check).
 #
 # Mode TEST (factuel, zéro réseau / zéro écriture) : HUB_MCP_TEST_MODE=1 printe
 # les commandes (préfixes TEST-MODE-CMD / TEST-MODE-EXEC) au lieu de les
