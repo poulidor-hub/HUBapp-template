@@ -34,7 +34,7 @@ endif
         ensure-api-fresh test test-seq test-cov test-docker test-docker-cov \
         health health-detailed version \
         db-shell clean clean-all init ai-index bump-patch bump-minor bump-major \
-        update-ds sync-hub-tooling sync-hub-tooling-check
+        update-ds hub-mcp-check
 
 # docker compose lit .env lui-même, À CHAUD — mais l'environnement du shell prime
 # sur .env pour son interpolation. Les clés du .env exportées par make (figées au
@@ -262,61 +262,16 @@ bump-major: ## Incrémenter la version major (X.0.0)
 update-ds: ## Synchroniser le seed HUBCSS (vendor, sha256 vérifiés) — source : ../../HUBCSS, HUBCSS_DIR ou --from
 	@python3 scripts/update_design_system.py
 
-# === OUTILLAGE HUB (MCP + plugin opencode) ===
-# Sources de vérité : MCP = dépôt dédié hub-mcp/ (canonique, resync fichier à
-# fichier — jamais un clone) ; plugin = CE dépôt (le hub.ts du template est la
-# référence : les apps le reçoivent au scaffold/migration — la copie du
-# méta-repo ne doit JAMAIS écraser celle du template ; quand la source résout
-# à ce dépôt même, l'auto-copie est ignorée).
-# Double-licence hub_mcp : la source hub-mcp est AGPL-3.0-or-later, la copie
-# template est re-stampée MIT (détenu par le parc) — hub_mcp/*.py uniquement,
-# les tests gardent l'en-tête AGPL du source.
-#
-# Résolution robuste des chemins : racine du template, APPS/<slug> ou
-# worktree (.worktrees/_agents/<branche>) — premier existant, sinon défaut.
-HUB_MCP_SRC ?= $(shell for d in ../hub-mcp ../../hub-mcp ../../../hub-mcp ../../../../hub-mcp ../../../../../hub-mcp; do [ -f "$$d/hub_mcp/server.py" ] && echo "$$d/hub_mcp" && break; done)
-ifeq ($(strip $(HUB_MCP_SRC)),)
-HUB_MCP_SRC := ../hub-mcp/hub_mcp
-endif
-# hub.ts : soi-même d'abord ; une app garde le sien, sinon l'ancêtre le plus
-# proche qui en a un.
-HUB_STACK_DIR ?= $(shell for d in . .. ../.. ../../.. ../../../..; do [ -f "$$d/.opencode/plugins/hub.ts" ] && echo "$$d" && break; done)
-ifeq ($(strip $(HUB_STACK_DIR)),)
-HUB_STACK_DIR := .
-endif
+# === OUTILLAGE HUB (MCP consommé comme paquet) ===
+# Plus aucune copie hub_mcp/ dans le dépôt (fin des copies + du re-stamp MIT) :
+# mcp-hub.sh installe le paquet hub-mcp publié (releases publiques
+# poulidor-hub/hub-mcp) dans le venv partagé du parc
+# (~/.local/share/poulidor/hub-mcp/venv), épinglé par HUB_MCP_VERSION
+# (.env / .env.example, défaut 0.17.0). Offline après le premier download
+# (cache ~/.cache/poulidor/hub-mcp/). Le plugin opencode
+# (.opencode/plugins/hub.ts) reste vendu avec le template — source de vérité :
+# CE dépôt (les apps le reçoivent au scaffold/migration ; la copie du
+# méta-repo ne doit JAMAIS écraser celle du template).
 
-sync-hub-tooling: ## Resynchroniser hub_mcp (depuis $(HUB_MCP_SRC)) + plugin opencode (depuis $(HUB_STACK_DIR))
-	@test -f "$(HUB_MCP_SRC)/server.py" || { echo "❌ $(HUB_MCP_SRC) introuvable (dépôt hub-mcp)"; exit 1; }
-	@test -f "$(HUB_STACK_DIR)/.opencode/plugins/hub.ts" || { echo "❌ $(HUB_STACK_DIR)/.opencode/plugins/hub.ts introuvable"; exit 1; }
-	@mkdir -p hub_mcp/tests .opencode/plugins
-	@cp "$(HUB_MCP_SRC)/"*.py hub_mcp/
-	@cp "$(HUB_MCP_SRC)/tests/"*.py hub_mcp/tests/
-	@if [ -f "$(HUB_MCP_SRC)/../conftest.py" ]; then \
-		cp "$(HUB_MCP_SRC)/../conftest.py" hub_mcp/conftest.py; \
-	fi
-	@cmp -s "$(HUB_STACK_DIR)/.opencode/plugins/hub.ts" .opencode/plugins/hub.ts \
-		|| cp "$(HUB_STACK_DIR)/.opencode/plugins/hub.ts" .opencode/plugins/hub.ts
-	@# Re-stamp MIT sur hub_mcp/*.py (pas les tests) : swap SPDX AGPL -> MIT ;
-	@# mention copyright POULIDOR (re)posée si le source ne la porte pas.
-	@for f in hub_mcp/*.py; do \
-		sed -i 's|^# SPDX-License-Identifier: AGPL-3.0-or-later$$|# SPDX-License-Identifier: MIT|' "$$f"; \
-		grep -q 'Copyright (C) 2026 POULIDOR' "$$f" || \
-			sed -i '/^# SPDX-License-Identifier: MIT$$/a # Copyright (C) 2026 POULIDOR Audit \& Développement (Valérian Poulidor)' "$$f"; \
-	done
-	@find hub_mcp -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
-	@echo "✅ Outillage Hub synchronisé (MCP: $(HUB_MCP_SRC), plugin: $(HUB_STACK_DIR))"
-
-# conftest.py + pytest.ini : infrastructure de test de la copie (miroir du
-# conftest racine du dépôt source hub-mcp — fake backend.hub_client — et de
-# son [tool.pytest.ini_options] asyncio_mode=auto). Hors paquet source,
-# exclus du diff ci-dessous.
-# Lignes d'en-tête tolérées (les deux -I) : SPDX (copie MIT vs source AGPL)
-# ET copyright POULIDOR — le re-stamp (re)pose la mention quand le source ne
-# la porte pas ; sans cette tolérance, le check resterait rouge en permanence
-# sur un tel fichier (le sync étant idempotent, il ne le réparerait jamais).
-# Tout autre diff de code reste strictement bloquant.
-sync-hub-tooling-check: ## Vérifier que la copie hub_mcp + plugin est synchro avec les sources (hors en-têtes de licence et infra de test, CI)
-	@diff -r -I 'SPDX-License-Identifier' -I 'Copyright (C) 2026 POULIDOR' -x __pycache__ -x .pytest_cache -x conftest.py -x pytest.ini "$(HUB_MCP_SRC)" hub_mcp >/dev/null 2>&1 \
-		&& diff "$(HUB_STACK_DIR)/.opencode/plugins/hub.ts" .opencode/plugins/hub.ts >/dev/null 2>&1 \
-		&& echo "✅ Outillage Hub synchronisé" \
-		|| { echo "❌ Dérive détectée — lancez 'make sync-hub-tooling'"; exit 1; }
+hub-mcp-check: ## Vérifier que hub-mcp installé (venv partagé) == HUB_MCP_VERSION épinglée (CI)
+	@bash mcp-hub.sh --check
