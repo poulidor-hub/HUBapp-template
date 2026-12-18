@@ -10,8 +10,8 @@
  *
  * Reference pour le TEMPLATE : ce fichier (la copie vendue avec le depot).
  * Le hub.ts du meta-repo (POULIDOR/.opencode/plugins/hub.ts) est le dev
- * mirror : meme contenu, evolutions synchronisees a la main — il ne doit
- * JAMAIS ecraser la copie du template.
+ * mirror (resync a la main, peut etre en retard) — il ne doit JAMAIS
+ * ecraser la copie du template.
  *
  * API plugins OpenCode V2 : le PluginSupervisor exige un export par defaut
  * `{ id, setup }` (l'ancien format V1 - fonction exportee + hook string
