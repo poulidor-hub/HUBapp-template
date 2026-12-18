@@ -1,3 +1,23 @@
+## [2.43.1] - 18 décembre 2026
+
+### 🧹 Hygiène docs (C3-bis) — zéro code logique
+
+- **`mcp-hub.sh`** : en-tête reformulé honnêtement — `python -m` place le cwd
+  en tête de `sys.path`, une copie locale résiduelle masquerait donc le venv
+  (sur-claim « TOUJOURS » retiré, non enforce) ; formulation retenue :
+  l'import résout dans le venv partagé, plus aucun état supporté ne crée de
+  copie locale (depuis la 2.43.0).
+- **`.opencode/plugins/hub.ts`** : contradiction d'en-tête levée — la
+  référence pour le TEMPLATE est ce fichier ; le hub.ts du méta-repo est le
+  dev mirror (resync à la main, peut être en retard — ne doit JAMAIS écraser
+  la copie du template).
+- **`.env.example`** : `HUB_MCP_VERSION` épinglée à `0.17.1` (release
+  hub-mcp 0.17.1, fix hygiene ; défaut interne du wrapper inchangé :
+  `0.17.0`).
+- Non-régression : `bash -n mcp-hub.sh`, parse TS du `hub.ts` via le
+  transpiler Bun, harnais `tests/test_mcp_hub_wrapper.sh` 29/29.
+  (Bump appliqué au merge par le controller — `make bump-patch`.)
+
 ## [2.43.0] - 18 décembre 2026
 
 ### 🔒 hub-mcp consommé comme paquet (chantier C3) — fin des copies
