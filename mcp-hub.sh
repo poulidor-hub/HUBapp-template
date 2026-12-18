@@ -6,8 +6,8 @@
 #
 # Déclaré dans opencode.json (mcp.hub) : ["bash", "mcp-hub.sh"]. Chemins résolus
 # depuis la position du script → insensible au cwd d'opencode (IDE, lanceur,
-# sous-dossier) ; l'import de hub_mcp résout TOUJOURS dans le venv — jamais dans
-# une copie locale résiduelle.
+# sous-dossier) ; l'import de hub_mcp résout dans le venv partagé — plus
+# aucun état supporté ne crée de copie locale (depuis la 2.43.0).
 #
 # - Version épinglée HUB_MCP_VERSION : env du process > .env (racine de l'app)
 #   > défaut 0.17.0. Montée de version = changer la variable (cf. .env.example).

@@ -8,10 +8,10 @@
  * ~/.local/share/poulidor/hub-mcp/venv, plus aucune copie hub_mcp/ dans le
  * depot ; version epinglee : HUB_MCP_VERSION du .env).
  *
- * Source de verite : POULIDOR/.opencode/plugins/hub.ts
- * Copie template vendue avec le depot — plus de cible de re-sync depuis la
- * 2.43.0 (le hub.ts du template est la reference : la copie du meta-repo ne
- * doit JAMAIS l'ecraser).
+ * Reference pour le TEMPLATE : ce fichier (la copie vendue avec le depot).
+ * Le hub.ts du meta-repo (POULIDOR/.opencode/plugins/hub.ts) est le dev
+ * mirror : meme contenu, evolutions synchronisees a la main — il ne doit
+ * JAMAIS ecraser la copie du template.
  *
  * API plugins OpenCode V2 : le PluginSupervisor exige un export par defaut
  * `{ id, setup }` (l'ancien format V1 - fonction exportee + hook string
