@@ -1,3 +1,25 @@
+## [2.44.0] - 19 décembre 2026
+
+### ⚡ Temps réel interne + skill `realtime-live-events`
+
+- **Nginx** : location SSE-safe `/api/events/` ajoutée dans `nginx.conf` et
+  `nginx-ssl.conf` (insérée avant `/api/`, `proxy_pass` **sans URI** — préserve
+  le path complet, sinon réécriture `/api/events/stream` → `/api/stream` ;
+  `proxy_buffering off`, `proxy_read_timeout 86400s`) : le flux SSE interne des
+  apps (`/api/events/stream`) ne subit ni buffering ni coupure 60 s.
+- **Skill nouveau `realtime-live-events`** : la convention temps réel du socle
+  — toute donnée qui change côté serveur = 1 `emit_event` + 1 mapping
+  `useLiveEvents` + 1 test — ancrée dans les skills du template, copié dans
+  chaque nouvelle app (`create_app.sh` / `INITIALISE.py` copient `.opencode`).
+- **Ancrage de la convention** : `frontend-crud-page` (étape « Wire live
+  events » + anti-pattern polling + chemins hooks corrigés vers
+  `@poulidor/hub-socle`), `verify-feature` (ligne table + Step F realtime +
+  DoD 6), `docs/DATA_FETCHING.md` (section « Temps réel vs polling »),
+  `frontend/.instructions.md`, instructions GitHub frontend/backend,
+  `docs/HUB_MESSAGES.md` (cross-ref flux Hub ≠ flux interne).
+- Prérequis socle : **HUBsocle 2.50.0** (`emit_event`, `/api/events/stream`
+  Python + Rust, hook `useLiveEvents`, nginx image web `/api/events/`).
+
 ## [2.43.1] - 18 décembre 2026
 
 ### 🧹 Hygiène docs (C3-bis) — zéro code logique
