@@ -1,3 +1,28 @@
+## [2.44.1] - 19 décembre 2026
+
+### 🔒 Sécurité — correction des 36 vulnérabilités Dependabot (npm)
+
+- **`frontend/package-lock.json` régénéré** (stale depuis template 2.35.2 —
+  `@poulidor/hub-socle` 2.28.0 vs package.json 2.44.0) : 36 → 16 alertes par
+  la seule régénération.
+- **`vite` ^5.0.0 → ^6.4.6** (CVE-2026-140097, critical — aucun fix en 5.x) ;
+  entraîne `esbuild` 0.21.5 → 0.25.12 (GHSA-67mh-4wv8-2f99) ;
+  `@vitejs/plugin-react` 4.7.0 satisfait le peer vite 6 (≥ 4.3.4), Node 20
+  des Dockerfiles compatible.
+- **`seroval` 1.6.2 → 1.6.12** (critical 9.8, CVE-2026-104846 + 5 autres
+  CVEs — seule vulnérabilité runtime, via `@tanstack/router-core`).
+- Transitives bumped par `npm audit fix` (aucun override requis, aucune
+  exception) : `cross-spawn` 7.1.2 (critical), `postcss` 8.5.35, `nanoid`
+  3.3.20, `browserslist` 4.29.6, `source-map-js` 1.3.0, `zod` 4.6.7,
+  `minimatch` 11.0.19, `semver` 6.3.2, `@babel/core` 7.29.21,
+  `baseline-browser-mapping` 2.11.45.
+- Vérifié : `npm audit` 0 vulnérabilité (prod et dev), build vite 6, eslint,
+  smoke import, `docker build` Dockerfile.frontend (node:20-alpine).
+
+Propagation : les nouvelles apps naissent avec le lock corrigé
+(`create_app.sh`) ; les apps existantes régénèrent leur lock au prochain
+`npm install` + migration template (skill `migrate-app-template`).
+
 ## [2.44.0] - 19 décembre 2026
 
 ### ⚡ Temps réel interne + skill `realtime-live-events`
