@@ -16,6 +16,7 @@ Use this skill **immediately after implementing a change** to confirm the app st
 | New backend dependency or Dockerfile change | `make build && make up` | yes | `make test-docker` | yes | yes | no |
 | SQL migration | `make restart-api` | **critical** | `make test-docker` | yes | yes | no |
 | Frontend JSX/hook/style | no (Vite HMR via `make dev`) or `make build && make up` if image-baked | only on rebuild | no | smoke check in browser | no | `cd frontend && npm run build` + `make lint-classes` |
+| Realtime wiring (`emit_event`, SSE stream, `useLiveEvents` mapping) | `make restart-api` (backend side) | yes | `make test-docker` (event test) | yes | yes | `npm run build` + realtime check (Step F) |
 | `.env`, ports, `VERSION` | `make sync-env && make up` | yes | optional | `make health` | yes | rebuild required |
 | Pure refactor / docs | no | no | `make test` (host) suffit | no | no | no |
 
@@ -138,6 +139,23 @@ The built bundle does **not** read runtime env vars — every `VITE_*` change re
 
 For interactive UI smoke check, open `http://localhost:${FRONTEND_PORT:-4250}` (or HTTPS on `FRONTEND_PORT + 1`).
 
+### Realtime check (when a stream or mapping changed)
+
+If the change touches `emit_event`, `GET /api/events/stream`, or a `useLiveEvents` mapping:
+
+```bash
+# 1. The stream opens and answers "connected" (authenticated):
+curl -N -H "Authorization: Bearer $TOKEN" http://localhost:${API_PORT:-9045}/api/events/stream | head -2
+# → data: {"type": "connected", ...}
+
+# 2. Trigger the mutation (second terminal, or the UI):
+curl -sf -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name":"verify"}' http://localhost:${API_PORT:-9045}/api/items
+# → the stream prints the mapped event, e.g. data: {"type": "items_changed", ...}
+```
+
+3. In the browser: the data behind the mapped queryKey is up to date without any reload (DevTools → Network shows the TanStack refetch fire; no full page reload). Full convention: [realtime-live-events](../realtime-live-events/SKILL.md).
+
 ## Definition Of Done
 
 A feature is verified only when:
@@ -147,5 +165,6 @@ A feature is verified only when:
 3. The new/changed endpoint returns the expected response via `curl` or Swagger.
 4. `docker compose logs --tail=80 api` is clean after the test request.
 5. (If frontend touched) `npm run build` + `npm run lint:classes` succeed and the affected screen renders.
+6. (If realtime touched) `GET /api/events/stream` answers `connected`, the mutation delivers its event on the stream, and the mapped queryKey cache is up to date without a reload.
 
 If any check fails, fix before reporting completion. Do not document "works on my machine" — the cycle above *is* the local proof.

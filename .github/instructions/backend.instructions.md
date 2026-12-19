@@ -17,6 +17,7 @@ applyTo:
   - response and payload schemas in [backend/schemas.py](../../backend/schemas.py)
 - Prefer existing dependency helpers such as `get_db`, `require_role`, `require_any_role`, and `require_service_account` over inline auth or session plumbing.
 - When adding or changing API behavior, update the matching tests in [backend/tests](../../backend/tests) and treat [docs/API.md](../../docs/API.md) as the source for endpoint documentation.
+- Emit a realtime event wherever server-side data changes: `from hub_socle.events import emit_event`, then `emit_event("<domain>_changed", payload)` in the handler or background job, paired with one test asserting the event (model: the socle's `backend/tests/test_events.py`, incremental ASGI harness). Full convention: the app's `realtime-live-events` skill.
 - Configuration behavior is non-trivial in [backend/config.py](../../backend/config.py): preserve the `APP_HOST`, `HUB_HOST`, and local-IP fallback chain unless the task explicitly changes deployment semantics.
 - If the change touches backup, Hub messages, or remote deployment flows, consult the dedicated docs first:
   - [docs/BACKUP_RESTORE.md](../../docs/BACKUP_RESTORE.md)
