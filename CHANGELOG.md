@@ -2,9 +2,12 @@
 
 ### 🔒 Sécurité — correction des 36 vulnérabilités Dependabot (npm)
 
-- **`frontend/package-lock.json` régénéré** (stale depuis template 2.35.2 —
-  `@poulidor/hub-socle` 2.28.0 vs package.json 2.44.0) : 36 → 16 alertes par
-  la seule régénération.
+- **`frontend/package-lock.json` resynchronisé** (stale depuis template
+  2.35.2 — `@poulidor/hub-socle` 2.28.0 vs package.json 2.44.0) :
+  métadonnées racine + entrée socle 2.50.0, **sans changement de versions de
+  packages** — les versions vulnérables ne bougent qu'aux deux bumps
+  suivants (les comptes « 36 » Dependabot et « 16 » `npm audit` sont deux
+  compteurs hétérogènes, pas une progression causale).
 - **`vite` ^5.0.0 → ^6.4.6** (CVE-2026-140097, critical — aucun fix en 5.x) ;
   entraîne `esbuild` 0.21.5 → 0.25.12 (GHSA-67mh-4wv8-2f99) ;
   `@vitejs/plugin-react` 4.7.0 satisfait le peer vite 6 (≥ 4.3.4), Node 20
@@ -20,8 +23,24 @@
   smoke import, `docker build` Dockerfile.frontend (node:20-alpine).
 
 Propagation : les nouvelles apps naissent avec le lock corrigé
-(`create_app.sh`) ; les apps existantes régénèrent leur lock au prochain
-`npm install` + migration template (skill `migrate-app-template`).
+(`create_app.sh`) ; pour les apps existantes, un `npm install` nu respecte
+le lock existant et ne délogge pas les transitives vulnérables — passer par
+`npm update` / `npm audit fix`, ou la migration template (skill
+`migrate-app-template`).
+
+## [2.44.2] - 19 décembre 2026
+
+### 📝 Correction d'audit-trail — entrée 2.44.1
+
+- L'entrée [2.44.1] attribuait « 36 → 16 alertes par la seule régénération »
+  du lock : **inexact** — le commit de resynchronisation ne modifie aucune
+  version de package vulnérable (métadonnées racine + entrée socle
+  uniquement, cf. diff) ; les 30 alertes Dependabot ont été soldées par les
+  bumps `vite ^6.4.6` et `npm audit fix`. Entrée [2.44.1] corrigée in situ ;
+  conseil de propagation affiné (`npm update` / `npm audit fix` plutôt que
+  `npm install` nu pour les apps existantes).
+- Vérifié après merge : API GitHub Dependabot `state=open` = **0 alerte**
+  (0 dismissed).
 
 ## [2.44.0] - 19 décembre 2026
 
