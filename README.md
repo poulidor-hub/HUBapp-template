@@ -435,6 +435,7 @@ result = await hub_client.call_service(
 
 Documentation locale utile :
 
+- `docs/HUB_RECOGNITION.md` : mechanisms de reconnaissance Hub — certificat `hub-app.yaml` (catalogue/install), `depends.yaml`, register, VERSION et mise a jour depuis le Hub (avec schemas)
 - `docs/REMOTE_APPS.md` : deploiement d'applications distantes ou sur le meme serveur
 - `docs/HUB_MESSAGES.md` : integration du systeme de notifications/messages Hub et retrofit sur une ancienne application
 - `docs/HTTPS.md` : proxy `/hub/`, HTTPS et SSE
