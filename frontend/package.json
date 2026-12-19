@@ -1,6 +1,6 @@
 {
   "name": "hubapp-frontend",
-  "version": "2.44.0",
+  "version": "2.44.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,7 +33,7 @@
     "globals": "^17.12.0",
     "msw": "^2.15.0",
     "playwright": "^1.63.0",
-    "vite": "^5.0.0"
+    "vite": "^6.4.6"
   },
   "msw": {
     "workerDirectory": [
