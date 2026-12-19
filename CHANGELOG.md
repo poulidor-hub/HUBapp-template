@@ -1,3 +1,10 @@
+## [2.44.3] - 19 décembre 2026
+
+### ⚡ Documentation — mécanismes de reconnaissance Hub
+- Nouvelle doc `docs/HUB_RECOGNITION.md` : certificat `hub-app.yaml`
+  (catalogue/install), `depends.yaml`, register, VERSION et mise à jour
+  depuis le Hub (avec schémas) ; entrée correspondante ajoutée au README.
+
 ## [2.44.1] - 19 décembre 2026
 
 ### 🔒 Sécurité — correction des 36 vulnérabilités Dependabot (npm)
