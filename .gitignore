@@ -53,6 +53,7 @@ coverage.xml
 # Environments
 .env
 .env.pre-*
+.env.bak*
 # Allowlist de partage IA (copiée depuis backend/m2m_share.yaml.example, par-app)
 backend/m2m_share.yaml
 .venv
