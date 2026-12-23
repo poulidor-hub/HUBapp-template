@@ -34,7 +34,7 @@ endif
         ensure-api-fresh test test-seq test-cov test-docker test-docker-cov \
         health health-detailed version \
         db-shell clean clean-all init ai-index bump-patch bump-minor bump-major \
-        update-ds hub-mcp-check
+        update-ds hub-mcp-check sync-skills sync-skills-check
 
 # docker compose lit .env lui-même, À CHAUD — mais l'environnement du shell prime
 # sur .env pour son interpolation. Les clés du .env exportées par make (figées au
@@ -275,3 +275,51 @@ update-ds: ## Synchroniser le seed HUBCSS (vendor, sha256 vérifiés) — source
 
 hub-mcp-check: ## Vérifier que hub-mcp installé (venv partagé) == HUB_MCP_VERSION épinglée (CI)
 	@bash mcp-hub.sh --check
+
+# === SKILLS (.opencode/skills — miroir du socle) ===
+# Le socle HUBsocle (.opencode/skills) est la SOURCE DE VÉRITÉ des skills d'app ;
+# cette copie du gabarit est un MIROIR resynchronisé (make sync-skills), conservé
+# ici pour que le scaffold (copie du dépôt entier) fournisse les skills même en
+# clone autonome du gabarit. Les apps scaffoldées réutilisent les mêmes cibles
+# (chemin du socle surchargeable). Tant que le socle n'a pas fusionné sa branche
+# skills sur main, pointer son worktree :
+#   make sync-skills HUBSOCLE_DIR=../HUBsocle/.worktrees/_agents/feat-opencode-skills
+
+HUBSOCLE_DIR ?= ../HUBsocle
+SKILLS_SRC    = $(HUBSOCLE_DIR)/.opencode/skills
+SKILLS_DST    = .opencode/skills
+
+sync-skills: ## Resynchroniser .opencode/skills/ depuis le socle (HUBSOCLE_DIR, défaut ../HUBsocle) ; n'efface pas les skills locaux absents du socle
+	@if [ ! -d "$(SKILLS_SRC)" ]; then \
+		echo "❌ Source absente : $(SKILLS_SRC) — socle introuvable ou sans .opencode/skills (branche skills non fusionnée ?)"; \
+		echo "   Surcharger le chemin : make sync-skills HUBSOCLE_DIR=<chemin vers HUBsocle>"; \
+		exit 1; \
+	fi; \
+	n=0; \
+	for skill in "$(SKILLS_SRC)"/*/; do \
+		[ -d "$$skill" ] || continue; \
+		name=$$(basename "$$skill"); \
+		rm -rf "$(SKILLS_DST)/$$name"; \
+		cp -a "$$skill" "$(SKILLS_DST)/$$name"; \
+		echo "  ↺ $$name"; \
+		n=$$((n + 1)); \
+	done; \
+	if [ "$$n" -eq 0 ]; then \
+		echo "❌ Aucun skill dans $(SKILLS_SRC) — chemin du socle probablement erroné."; \
+		exit 1; \
+	fi; \
+	echo "✅ $$n skills resynchronisés depuis $(SKILLS_SRC)"
+
+sync-skills-check: ## Vérifier la parité .opencode/skills/ ↔ socle sans écrire (échec si dérive ou source absente)
+	@if [ ! -d "$(SKILLS_SRC)" ]; then \
+		echo "❌ Source absente : $(SKILLS_SRC) — socle introuvable ou sans .opencode/skills (branche skills non fusionnée ?)"; \
+		echo "   Surcharger le chemin : make sync-skills-check HUBSOCLE_DIR=<chemin vers HUBsocle>"; \
+		exit 1; \
+	fi; \
+	if diff -rq "$(SKILLS_SRC)" "$(SKILLS_DST)" >/dev/null 2>&1; then \
+		echo "✅ $(SKILLS_DST)/ identique au socle ($(SKILLS_SRC))"; \
+	else \
+		echo "❌ Dérive entre $(SKILLS_DST)/ et le socle ($(SKILLS_SRC)) :"; \
+		diff -rq "$(SKILLS_SRC)" "$(SKILLS_DST)" | sed 's/^/    /'; \
+		exit 1; \
+	fi
