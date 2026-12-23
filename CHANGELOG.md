@@ -1,3 +1,8 @@
+## [2.44.6] - 23 décembre 2026
+
+### ⚡ Intégration continue
+- Job `version-sync` inline : cohérence VERSION/CHANGELOG/badge bloquante, ordre du CHANGELOG informationnel.
+
 ## [2.44.5] - 23 décembre 2026
 
 ### ⚡ Consignes et épingles du gabarit
