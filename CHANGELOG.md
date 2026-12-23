@@ -1,9 +1,3 @@
-## [2.45.0] - 23 décembre 2026
-
-### ⚡ Skills (T2)
-- `sync-skills` / `sync-skills-check` : cibles Makefile resynchronisant `.opencode/skills/` depuis le socle (`HUBSOCLE_DIR`, défaut `../HUBsocle`) — le socle est la source de vérité des skills d'app.
-- `migrate-app-template` réécrit aux sémantiques T2 : mise à jour d'app à la demande depuis le principal (MCP `mcp.servers.hub`, `sync-app-skills.sh`), pas de passe de flotte.
-
 ## [2.46.0] - 24 décembre 2026
 
 ### ⚡ Pin socle 2.52.0 + bandeau « Reconnexion en cours… » (contrat session résiliente)
@@ -11,6 +5,12 @@
 - Bandeau discret « Reconnexion en cours… » dans `root.jsx`, piloté par l'état `reconnecting` du socle (optionnel à l'usage, style tokens existants, zéro dépendance).
 - Skills miroir resynchronisés depuis le socle (ajout `resilient-session`, `migrate-app-template` à jour).
 - Tests : `backend/tests/test_socle_alignement.py` (4/4 — pin, bandeau, skills).
+
+## [2.45.0] - 23 décembre 2026
+
+### ⚡ Skills (T2)
+- `sync-skills` / `sync-skills-check` : cibles Makefile resynchronisant `.opencode/skills/` depuis le socle (`HUBSOCLE_DIR`, défaut `../HUBsocle`) — le socle est la source de vérité des skills d'app.
+- `migrate-app-template` réécrit aux sémantiques T2 : mise à jour d'app à la demande depuis le principal (MCP `mcp.servers.hub`, `sync-app-skills.sh`), pas de passe de flotte.
 
 
 ## [2.44.6] - 23 décembre 2026
