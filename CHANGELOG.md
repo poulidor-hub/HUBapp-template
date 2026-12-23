@@ -1,3 +1,10 @@
+## [2.44.5] - 23 décembre 2026
+
+### ⚡ Consignes et épingles du gabarit
+- `/hub-on` et `/hub-off` écrivent la bonne clé (`mcp.servers.hub.disabled`).
+- Épingle `hub-mcp` 0.17.2 dans `.env.example` et défaut de `mcp-hub.sh`.
+- Graine `APP_SOCLE_VERSION` alignée sur le socle courant (2.50.2).
+
 ## [2.44.4] - 23 décembre 2026
 
 ### ⚡ Intégration continue et sécurité du dépôt
