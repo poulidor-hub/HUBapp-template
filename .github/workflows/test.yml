@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 POULIDOR Audit & Développement (Valérian Poulidor)
+
+# Suite pytest du gabarit : à chaque push sur main et sur chaque pull request.
+#
+# `make test` lance backend/tests sur l'hôte, mais backend/tests/conftest.py
+# importe hub_socle dès son chargement : sans le socle, plus un seul test de ce
+# répertoire n'est collecté. Or le socle n'est pas installable sur un runner :
+# absent de PyPI et de ce dépôt, il n'est publié que dans le dépôt HUBsocle
+# (privé) et dans son image de registre. Le job tourne donc sans lui :
+#
+# - --noconftest : neutralise conftest.py ; aucun test lancé ici n'utilise
+#   ses fixtures (auth, base de données, clients HTTP) ;
+# - --ignore / --deselect : les 8 tests qui importent hub_socle (canari de
+#   l'app fine, câblage du middleware d'idempotence) restent couverts par
+#   `make test` sur un hôte pourvu du socle et par `make test-docker` ;
+# - PyYAML : sans lui, test_hub_app_yaml.py et test_initialise_e2e.py sont
+#   ignorés en silence (pytest.importorskip) ;
+# - dépendances de test : mêmes contraintes que HUBsocle/backend/pyproject.toml
+#   (fastapi, starlette et opentelemetry-api en versions exactes, outils de
+#   test dans les bornes du socle) — la stack de l'image, à aligner à chaque
+#   montée du socle.
+#
+# Python 3.11 : version de l'image du socle (images/api/Dockerfile,
+# python:3.11-slim) ; 3.12 : version des stations de développement.
+#
+# Un nouveau test de backend/tests qui a besoin du socle fait échouer ce job
+# (ImportError) : l'ajouter alors à --ignore ou --deselect, avec les autres.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    name: Suite pytest sans le socle
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Dépendances de test
+        run: |
+          pip install --no-cache-dir \
+            "pytest>=7.4.0,<9.0" "pytest-asyncio>=0.21.2,<1.0" "pyyaml>=6.0,<7.0" \
+            "fastapi==0.162.4" "starlette==1.10.0" "opentelemetry-api==1.45.3" \
+            "httpx>=0.26.0,<1.0"
+
+      - name: Suite pytest (backend/tests, sans le socle)
+        working-directory: backend
+        run: |
+          python -m pytest --noconftest \
+            --ignore=tests/test_app_fine_canary.py \
+            --deselect tests/test_idempotency_middleware.py::test_template_app_wires_the_middleware
