@@ -10,6 +10,8 @@ Template d'application avec authentification Hub pour le développement rapide d
 > versionné par `APP_SOCLE_VERSION` dans le `.env` (aligné automatiquement par
 > `make sync-env`). Contrat d'extension : `HUBsocle/docs/REFERENCE-APP-FINE.md`.
 
+> 🔌 **Session résiliente (socle 2.52.0)** : un échec réseau/5xx ne déconnecte plus — `useAuth()` expose `reconnecting` et le template affiche un bandeau « Reconnexion en cours… » (`frontend/src/routes/root.jsx`, optionnel, retirable).
+
 ## 🗺️ Place dans le parc
 
 ```mermaid

@@ -65,6 +65,19 @@
   color: var(--text-secondary);
 }
 
+/* Bandeau « reconnexion » — contrat « session résiliente » du socle 2.52.0
+   (état `reconnecting` de useAuth(), consommé dans routes/root.jsx ; bandeau
+   OPTIONNEL : une app peut le retirer). Sobre : barre fine sous le header,
+   accent warning, aucune animation ni nouvelle dépendance. */
+.reconnect-banner {
+  padding: 8px 20px;
+  text-align: center;
+  font-size: var(--hub-font-size-xs);
+  color: var(--text-secondary);
+  background: var(--hub-color-surface);
+  border-bottom: 2px solid var(--warning);
+}
+
 /* Header */
 header {
   background: var(--hub-color-surface);

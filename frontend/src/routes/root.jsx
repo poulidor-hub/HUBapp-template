@@ -14,7 +14,10 @@ export function RootLayout() {
     localStorage.getItem('theme') || 'light'
   )
   const config = useConfig()
-  const { isAuthenticated, restoring, ssoChecking } = useAuth()
+  // `reconnecting` : état « reconnexion » exposé par le socle 2.52.0
+  // (contrat « session résiliente » — true pendant le backoff du refresh quand
+  // le Hub est injoignable ; JAMAIS levé sur un 401/403, qui déconnecte).
+  const { isAuthenticated, restoring, ssoChecking, reconnecting } = useAuth()
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -41,6 +44,15 @@ export function RootLayout() {
   return (
     <div className="app">
       <Header theme={theme} toggleTheme={toggleTheme} />
+      {/* Bandeau « reconnexion » (OPTIONNEL — l'app peut le retirer ; il
+          démontre le contrat « session résiliente » du socle 2.52.0) :
+          indisponible Hub = retry avec backoff, la session n'est PAS perdue,
+          aucune déconnexion à gérer ici — le socle s'en charge. */}
+      {isAuthenticated && reconnecting && (
+        <div className="reconnect-banner" role="status">
+          Reconnexion en cours…
+        </div>
+      )}
       <div className="container">
         {authBootstrapping ? (
           <div className="loading">
