@@ -1,3 +1,13 @@
+## [2.44.4] - 23 décembre 2026
+
+### ⚡ Intégration continue et sécurité du dépôt
+- Workflow de tests : la suite pytest tourne à chaque push sur `main` et sur chaque pull request.
+- Règle `.gitignore` pour que les sauvegardes `.env.bak*` ne puissent pas être suivies.
+- Portée du job : le socle (`hub_socle`) n'est pas installable sur un runner, le
+  workflow couvre les 60 tests de `backend/tests` qui n'en dépendent pas (Python
+  3.11 et 3.12) ; les 8 tests qui l'importent (canari de l'app fine, câblage du
+  middleware d'idempotence) restent couverts par `make test` et `make test-docker`.
+
 ## [2.44.3] - 19 décembre 2026
 
 ### ⚡ Documentation — mécanismes de reconnaissance Hub
