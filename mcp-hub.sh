@@ -10,7 +10,7 @@
 # aucun état supporté ne crée de copie locale (depuis la 2.43.0).
 #
 # - Version épinglée HUB_MCP_VERSION : env du process > .env (racine de l'app)
-#   > défaut 0.17.0. Montée de version = changer la variable (cf. .env.example).
+#   > défaut 0.17.2. Montée de version = changer la variable (cf. .env.example).
 # - venv partagé du parc : ~/.local/share/poulidor/hub-mcp/venv (une install
 #   pour N apps ; mismatch → réinstall idempotente, jamais de venv dupliqué).
 # - Cache wheels : ~/.cache/poulidor/hub-mcp/ — wheel épinglé pré-chargé
@@ -44,7 +44,7 @@ TEST_MODE="${HUB_MCP_TEST_MODE:-}"
 VENV_DIR="${HOME}/.local/share/poulidor/hub-mcp/venv"
 CACHE_DIR="${HOME}/.cache/poulidor/hub-mcp"
 VENV_PY="$VENV_DIR/bin/python"
-DEFAULT_VERSION="0.17.0"
+DEFAULT_VERSION="0.17.2"
 APT_HINT="Sur Debian/Mint/Ubuntu : sudo apt install python3-venv (prérequis complets hubctl : python3 python3-venv python3-pip)"
 
 # --- Sorties -----------------------------------------------------------------

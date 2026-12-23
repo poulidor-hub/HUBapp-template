@@ -152,4 +152,4 @@ Agent → hub_backup_stats                   # Taille, âge ? (standalone)
 Agent → hub_backup_trigger app_slug=mon-app # Déclencher un backup (standalone)
 ```
 
-> ℹ️ Consommé comme **paquet** (66 outils depuis hub-mcp 0.17.x). La version installée est épinglée par `HUB_MCP_VERSION` (`.env`, défaut `0.17.0`) — pour bénéficier du catalogue complet, monter la variable puis `bash mcp-hub.sh` (réinstall idempotente depuis le cache/release) ; vérification : `make hub-mcp-check`.
+> ℹ️ Consommé comme **paquet** (66 outils depuis hub-mcp 0.17.x). La version installée est épinglée par `HUB_MCP_VERSION` (`.env`, défaut `0.17.2`) — pour bénéficier du catalogue complet, monter la variable puis `bash mcp-hub.sh` (réinstall idempotente depuis le cache/release) ; vérification : `make hub-mcp-check`.

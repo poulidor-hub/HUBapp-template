@@ -267,7 +267,7 @@ update-ds: ## Synchroniser le seed HUBCSS (vendor, sha256 vérifiés) — source
 # mcp-hub.sh installe le paquet hub-mcp publié (releases publiques
 # poulidor-hub/hub-mcp) dans le venv partagé du parc
 # (~/.local/share/poulidor/hub-mcp/venv), épinglé par HUB_MCP_VERSION
-# (.env / .env.example, défaut 0.17.0). Offline après le premier download
+# (.env / .env.example, défaut 0.17.2). Offline après le premier download
 # (cache ~/.cache/poulidor/hub-mcp/). Le plugin opencode
 # (.opencode/plugins/hub.ts) reste vendu avec le template — source de vérité :
 # CE dépôt (les apps le reçoivent au scaffold/migration ; la copie du
