@@ -22,6 +22,7 @@ Le script met à jour automatiquement :
     - backend/main.py (version FastAPI)
     - .env.example et .env (APP_VERSION)
     - docs/API.md (badge de version)
+    - README.md (badge de version)
     - Valide que CHANGELOG.md contient une entrée pour la version
 """
 import json
@@ -178,6 +179,43 @@ def update_api_docs(version: str) -> bool:
     return True
 
 
+def update_readme_badge(version: str) -> bool:
+    """Met à jour le badge de version en tête du README.md.
+
+    Même contrat que docs/API.md :
+    - un ou plusieurs badges existants sont remplacés par un seul à la
+      nouvelle version ;
+    - sans badge existant, il est inséré après le titre H1 (style du gabarit :
+      `![version](https://img.shields.io/badge/version-X.Y.Z-blue)`).
+    """
+    readme_path = ROOT_DIR / "README.md"
+    if not readme_path.exists():
+        print(f"⚠️  README.md non trouvé, ignoré")
+        return False
+
+    content = readme_path.read_text(encoding='utf-8')
+    badge_line = f"![version](https://img.shields.io/badge/version-{version}-blue)"
+
+    # Remplacer TOUS les badges de version README existants (doublons compris).
+    badge_pattern = r'(!\[version\]\(https://img\.shields\.io/badge/version-)[\d]+\.[\d]+\.[\d]+(-blue\))'
+    new_content, n = re.subn(badge_pattern, rf'\g<1>{version}\g<2>', content)
+
+    if n == 0:
+        # Aucun badge : l'insérer après le titre H1, sinon en tête de fichier.
+        lines = new_content.split('\n')
+        if lines and lines[0].startswith('# '):
+            lines.insert(1, '')
+            lines.insert(2, badge_line)
+            new_content = '\n'.join(lines)
+        else:
+            new_content = badge_line + '\n' + new_content
+
+    if new_content != content:
+        readme_path.write_text(new_content, encoding='utf-8')
+    print(f"✅ README.md: badge version={version}")
+    return True
+
+
 def update_env_versions(version: str) -> bool:
     """Synchronise APP_VERSION dans .env.example et .env si présents."""
     updated_any = False
@@ -277,6 +315,23 @@ def check_version_consistency() -> bool:
         else:
             print(f"❌ .env.example: APP_VERSION incohérent (attendu: {version})")
             all_ok = False
+
+    # Check badge README.md
+    readme_path = ROOT_DIR / "README.md"
+    if readme_path.exists():
+        readme = readme_path.read_text(encoding='utf-8')
+        badge_match = re.search(
+            r'!\[version\]\(https://img\.shields\.io/badge/version-([\d]+\.[\d]+\.[\d]+)-blue\)',
+            readme,
+        )
+        if badge_match and badge_match.group(1) == version:
+            print(f"✅ README.md: badge version={badge_match.group(1)}")
+        elif badge_match:
+            print(f"❌ README.md: badge version={badge_match.group(1)} (attendu: {version})")
+            all_ok = False
+        else:
+            print(f"❌ README.md: badge de version absent (attendu: {version})")
+            all_ok = False
     
     # Check changelog
     if not check_changelog(version):
@@ -299,6 +354,7 @@ def sync_all(version: str) -> None:
     update_main_py(version)
     update_env_versions(version)
     update_api_docs(version)
+    update_readme_badge(version)
     check_changelog(version)
     
     print(f"\n✅ Synchronisation terminée!")

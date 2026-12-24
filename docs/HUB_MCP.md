@@ -32,6 +32,7 @@ Le serveur MCP `hub` (paquet `hub-mcp` **0.17.x**, installé dans le venv partag
 | `hub_user_get` | Détail d'un utilisateur | 🔒 |
 | `hub_user_create` | Créer un nouvel utilisateur | 🔒 |
 | `hub_user_update` | Modifier un utilisateur | 🔒 |
+| `hub_user_delete` | Supprimer un utilisateur ⚠️ | 🔒 |
 | `hub_user_set_app_roles` | Assigner des rôles (par app) à un utilisateur | 🔒 |
 | `hub_user_bulk_create` | Créer plusieurs utilisateurs en une fois | 🔒 |
 | `hub_user_bulk_roles` | Assigner des rôles à plusieurs utilisateurs à la fois | 🔒 |
@@ -106,11 +107,14 @@ Le serveur MCP `hub` (paquet `hub-mcp` **0.17.x**, installé dans le venv partag
 
 | Outil | Rôle | |
 |-------|------|--|
+| `hub_parc_state` | État compact du parc en un appel (santé/version du Hub, apps, nb users, messages non lus, services partagés) | 🔓 |
 | `hub_health` | Healthcheck du Hub | 🔓 |
 | `hub_config` | Hôte public du Hub (`/api/config/hub-host`) | 🔓 |
 | `hub_system_time` | Heure système du Hub | 🔓 |
 | `hub_admin_settings` | Lire un paramètre par sa clé (`key`) | 🔒 |
 | `hub_admin_ports_status` | État de l'allocation des ports | 🔒 |
+| `hub_atelier_list` | Lister les ateliers actifs du parc (apps en atelier) | 🔒 |
+| `hub_atelier_close_all` | Fermer tous les ateliers actifs (compose down des projets `-ws`) ⚠️ | 🔒 |
 | `hub_raw_call` | Appel HTTP brut à un endpoint Hub (méthode, body, params libres) | 🔓 |
 
 > **Outils retirés (v0.3.0)** — routes inexistantes sur le Hub v3.12 : `hub_pki_*`, `hub_design_*`, `hub_admin_info`, `hub_admin_dns_status`, `hub_discovery_proxy`, `hub_backup_export_env`, `hub_backup_import_env`, `hub_user_reset_password`.

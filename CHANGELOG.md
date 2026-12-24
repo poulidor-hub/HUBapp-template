@@ -4,7 +4,7 @@
 - `APP_SOCLE_VERSION` → **2.52.0** (le contrat session résiliente est implémenté dans l'AuthContext du socle : échec réseau ≠ déconnexion).
 - Bandeau discret « Reconnexion en cours… » dans `root.jsx`, piloté par l'état `reconnecting` du socle (optionnel à l'usage, style tokens existants, zéro dépendance).
 - Skills miroir resynchronisés depuis le socle (ajout `resilient-session`, `migrate-app-template` à jour).
-- Tests : `backend/tests/test_socle_alignement.py` (4/4 — pin, bandeau, skills).
+- Tests : `backend/tests/test_socle_alignement.py` (4/4 — pin socle, lien `file:`, bandeau ×2) ; pas de test unitaire sur les skills — leur parité avec le socle est vérifiée par `make sync-skills-check`.
 
 ## [2.45.0] - 23 décembre 2026
 
