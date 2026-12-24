@@ -2,14 +2,14 @@
 # Copyright (C) 2026 POULIDOR Audit & Développement (Valérian Poulidor)
 
 """
-Tests statiques d'alignement gabarit ↔ socle (contrat « session résiliente »,
-socle 2.52.0). Le gabarit n'a aucune infra de tests front (pas de vitest) :
-ces contrôles vérifient, sans exécuter le front, les trois points posés côté
-gabarit :
+Tests statiques d'alignement gabarit ↔ socle (contrat « session résiliente »).
+Le gabarit n'a aucune infra de tests front (pas de vitest) : ces contrôles
+vérifient, sans exécuter le front, les trois points posés côté gabarit :
 
-1. pin socle : `.env.example` épingle APP_SOCLE_VERSION=2.52.0 (le compose
-   l'exige via ${APP_SOCLE_VERSION:?} ; `make sync-env` l'aligne ensuite sur
-   le checkout HUBsocle du parc) ;
+1. pin socle : `.env.example` épingle APP_SOCLE_VERSION sur le semver annoncé
+   en tête du README (le compose l'exige via ${APP_SOCLE_VERSION:?} ;
+   `make sync-env` l'aligne ensuite sur le checkout HUBsocle du parc) — aucune
+   version littérale ici, le test survit aux montées de version du socle ;
 2. dépendance frontend : `@poulidor/hub-socle` reste un lien `file:` vers le
    checkout socle — la version suit le socle, jamais de version numérique
    épinglée côté gabarit ;
@@ -18,6 +18,7 @@ gabarit :
    (role="status") stylé dans app.css — OPTIONNEL à l'usage, retirable.
 """
 import json
+import re
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -27,10 +28,30 @@ def _read(*parts: str) -> str:
     return _REPO.joinpath(*parts).read_text(encoding="utf-8")
 
 
-def test_env_example_pinne_socle_2520():
+def test_env_example_pinne_le_socle_annonce_en_tete_du_readme():
+    """Le pin APP_SOCLE_VERSION du .env.example est un semver, égal à la
+    version socle annoncée en tête du README (appel « (socle X.Y.Z) » du
+    bloc d'en-tête) — les deux sont posés ensemble à chaque montée du socle,
+    le test ne fige donc aucune version."""
     env = _read(".env.example")
-    assert "APP_SOCLE_VERSION=2.52.0" in env
-    assert "APP_SOCLE_VERSION=2.50.2" not in env
+    match = re.search(r"^APP_SOCLE_VERSION=(\S+)\s*$", env, flags=re.MULTILINE)
+    assert match, "APP_SOCLE_VERSION absente du .env.example"
+    pin = match.group(1)
+    assert re.fullmatch(r"\d+\.\d+\.\d+", pin), (
+        f"APP_SOCLE_VERSION doit être un semver X.Y.Z — trouvé : {pin!r}"
+    )
+
+    readme_head = _read("README.md").split("\n## ", 1)[0]
+    announced = re.search(r"\(socle (\d+\.\d+\.\d+)\)", readme_head)
+    assert announced, (
+        "aucune version socle annoncée en tête du README — l'appel "
+        "« (socle X.Y.Z) » du bloc d'en-tête fait foi pour l'alignement"
+    )
+    assert pin == announced.group(1), (
+        f".env.example épingle APP_SOCLE_VERSION={pin} mais le README annonce "
+        f"le socle {announced.group(1)} — aligner les deux (posés ensemble à "
+        "chaque montée du socle)."
+    )
 
 
 def test_hub_socle_est_un_lien_file_sans_version_epinglee():
