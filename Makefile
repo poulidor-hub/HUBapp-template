@@ -281,15 +281,13 @@ hub-mcp-check: ## Vérifier que hub-mcp installé (venv partagé) == HUB_MCP_VER
 # cette copie du gabarit est un MIROIR resynchronisé (make sync-skills), conservé
 # ici pour que le scaffold (copie du dépôt entier) fournisse les skills même en
 # clone autonome du gabarit. Les apps scaffoldées réutilisent les mêmes cibles
-# (chemin du socle surchargeable). Tant que le socle n'a pas fusionné sa branche
-# skills sur main, pointer son worktree :
-#   make sync-skills HUBSOCLE_DIR=../HUBsocle/.worktrees/_agents/feat-opencode-skills
+# (chemin du socle surchargeable).
 
-HUBSOCLE_DIR ?= ../HUBsocle
+HUBSOCLE_DIR ?= $(wildcard ../HUBsocle ../../HUBsocle)
 SKILLS_SRC    = $(HUBSOCLE_DIR)/.opencode/skills
 SKILLS_DST    = .opencode/skills
 
-sync-skills: ## Resynchroniser .opencode/skills/ depuis le socle (HUBSOCLE_DIR, défaut ../HUBsocle) ; n'efface pas les skills locaux absents du socle
+sync-skills: ## Resynchroniser .opencode/skills/ depuis le socle (HUBSOCLE_DIR, défaut ../HUBsocle ou ../../HUBsocle) ; n'efface pas les skills locaux absents du socle
 	@if [ ! -d "$(SKILLS_SRC)" ]; then \
 		echo "❌ Source absente : $(SKILLS_SRC) — socle introuvable ou sans .opencode/skills (branche skills non fusionnée ?)"; \
 		echo "   Surcharger le chemin : make sync-skills HUBSOCLE_DIR=<chemin vers HUBsocle>"; \
