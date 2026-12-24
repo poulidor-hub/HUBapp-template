@@ -1,3 +1,16 @@
+## [2.46.1] - 24 décembre 2026
+
+### ⚡ Vérité de la release : doc, tests et miroir des skills
+- `test_socle_alignement.py` : le pin `APP_SOCLE_VERSION` est comparé au semver annoncé en tête du README — plus aucune version figée dans le test (survit aux montées du socle).
+- Skills miroir resynchronisés depuis le socle (`hub-mcp-usage` : profils everyday/support/full ; `resilient-session` ; `migrate-app-template`).
+- `sync-skills` : `HUBSOCLE_DIR` par défaut élargi à `../HUBsocle` ou `../../HUBsocle` (cas `APPS/<app>/`) ; commentaire obsolète (worktree fusionné) supprimé.
+- `bump_version.py` : le badge README suit VERSION — `update_readme_badge()` dans `sync_all`, contrôle bloquant dans `--check`, rattrapage du badge (resté à une version antérieure), 4 tests dédiés (job CI : 67 → 73+ tests).
+- `docs/HUB_MCP.md` : catalogue complet 66/66 — ajout `hub_parc_state`, `hub_atelier_list`, `hub_atelier_close_all`, `hub_user_delete` (badges 🔓/🔒/⚠️ vérifiés contre `hub_mcp/tools.py` et le plugin `hub.ts`).
+- `frontend/public/mockServiceWorker.js` : en-tête SPDX manuel retiré — le postinstall msw le régénère sans en-tête, `npm ci` ne sale plus l'arbre.
+- `frontend/package-lock.json` régénéré : version racine à jour, entrée `file:../socle/frontend` alignée sur le socle courant (`npm ci` vérifié).
+- Persona `jellycode.md` : id de skill corrigé (`proxy-transparent`), liste des skills d'app alignée sur les 17 du miroir.
+- CHANGELOG 2.46.0 : découpage réel des tests d'alignement (1 pin, 1 lien `file:`, 2 bandeau ; skills vérifiés par `make sync-skills-check`).
+
 ## [2.46.0] - 24 décembre 2026
 
 ### ⚡ Pin socle 2.52.0 + bandeau « Reconnexion en cours… » (contrat session résiliente)
